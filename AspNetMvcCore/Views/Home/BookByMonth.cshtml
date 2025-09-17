@@ -1,0 +1,95 @@
+﻿
+@{
+    ViewData["Title"] = "Booking";
+}
+
+<h6>Booking</h6>
+<table>
+    <tr>
+        <td valign="top">Room No.:</td>
+        <td valign="top">
+            <select id="RoomNum">
+                <option value="201">201</option>
+                <option value="202">202</option>
+                <option value="203">203</option>
+                <option value="204">204</option>
+                <option value="205">205</option>
+            </select>
+        </td>
+        <td valign="top">Year:</td>
+        <td valign="top">
+            <select id="Year" onchange="leadMonths()">
+                <option value="2022">2022</option>
+                <option value="2023">2023</option>
+            </select>
+        </td>
+        <td valign="top">Month:</td>
+        <td valign="top">
+            <select id="Month">
+                <option value="1">Jan</option>
+                <option value="2"> Feb</option>
+                <option value="3">Mar</option>
+                <option value="4">Arp</option>
+                <option value="5">May</option>
+                <option value="6">Jun</option>
+                <option value="7">Jul</option>
+                <option value="8">Aug</option>
+                <option value="9">Sep</option>
+                <option value="10">Oct</option>
+                <option value="11">Nov</option>
+                <option value="12">Dec</option>
+            </select>
+        </td>
+        <td valign="top">
+            <input type="button" value="Check" onclick="checkRoom();" />
+        </td>
+        <td>
+            <table border="1">
+                <tbody id="tBook">
+                </tbody>
+            </table>
+        </td>
+    </tr>
+</table>
+<script>
+    var oRoom = {
+        RoomNum: 0,
+        Month: 0,
+        Year: 0
+    };
+
+    function checkRoom() {
+        oRoom.RoomNum = parseInt(document.getElementById('RoomNum').value);
+        oRoom.Month = parseInt(document.getElementById('Month').value);
+        oRoom.Year = parseInt(document.getElementById('Year').value);
+        var ajaxReq = {};
+        ajaxReq.url = "/Home/CheckRoom";
+        ajaxReq.type = "POST";
+        ajaxReq.data = JSON.stringify(oRoom);
+        ajaxReq.datatype = "json";
+        ajaxReq.contentType = "application/json";
+        ajaxReq.success = function (res) {
+            var list = res;
+            var trs = '<tr>'
+                + '<th>Date</th>'
+                + '<th>Day</th>'
+                + '<th>Status</th>'
+                + '</tr>';
+            for (var i = 0; i < list.length; i++) {
+                var bc = list[i].bookStatus == 'Booked' ? 'green' : 'white';
+                var tr = '<tr style="background-color:' + bc + '">'
+                    + '<td>' + list[i].bookDate.substr(0, 10) + '</td>'
+                    + '<td>' + list[i].weekDay + '</td>'
+                    + '<td>' + list[i].bookStatus + '</td>'
+                    + '</tr>';
+                trs += tr;
+            }
+            document.getElementById('tBook').innerHTML = trs;
+        };
+        ajaxReq.error = function () {
+            console.log(ajaxReq.error.message);
+            console.log(ajaxReq);
+        };
+        $.ajax(ajaxReq);
+    }
+</script>
